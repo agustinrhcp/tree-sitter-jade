@@ -1,0 +1,205 @@
+================================================================================
+variable binding
+================================================================================
+
+x = 42
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_binding
+    pattern: (pattern
+      (binding_pattern (identifier)))
+    value: (integer)))
+
+================================================================================
+destructuring binding
+================================================================================
+
+Just(x) = Just(1)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_binding
+    pattern: (pattern
+      (constructor_pattern
+        constructor: (constant)
+        (pattern (binding_pattern (identifier)))))
+    value: (function_call
+      function: (constructor_reference (constant))
+      arguments: (integer))))
+
+================================================================================
+task bind
+================================================================================
+
+def f -> Task(Int, Never)
+  x <- task_value
+  Task.succeed(x)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    return_type: (type_application
+      name: (qualified_type_name (constant))
+      (qualified_type_name (constant))
+      (qualified_type_name (constant)))
+    body: (task_bind
+      pattern: (pattern
+        (binding_pattern (identifier)))
+      value: (variable_reference (identifier)))
+    body: (function_call
+      function: (member_access
+        object: (constructor_reference (constant))
+        member: (identifier))
+      arguments: (variable_reference (identifier)))))
+
+================================================================================
+function call
+================================================================================
+
+f(a, b)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_call
+    function: (variable_reference (identifier))
+    arguments: (variable_reference (identifier))
+    arguments: (variable_reference (identifier))))
+
+================================================================================
+lambda
+================================================================================
+
+(x, y) -> { x + y }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (lambda
+    (lambda_param (identifier))
+    (lambda_param (identifier))
+    body: (binary_expression
+      left: (variable_reference (identifier))
+      right: (variable_reference (identifier)))))
+
+================================================================================
+nullary lambda
+================================================================================
+
+-> { 42 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (lambda
+    body: (integer)))
+
+================================================================================
+infix chain — precedence
+================================================================================
+
+a + b * c
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (binary_expression
+    left: (variable_reference (identifier))
+    right: (binary_expression
+      left: (variable_reference (identifier))
+      right: (variable_reference (identifier)))))
+
+================================================================================
+logical operators
+================================================================================
+
+a && b || c
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (binary_expression
+    left: (variable_reference (identifier))
+    right: (binary_expression
+      left: (variable_reference (identifier))
+      right: (variable_reference (identifier)))))
+
+================================================================================
+pipe forward
+================================================================================
+
+a |> f |> g
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (binary_expression
+    left: (variable_reference (identifier))
+    right: (binary_expression
+      left: (variable_reference (identifier))
+      right: (variable_reference (identifier)))))
+
+================================================================================
+record literal
+================================================================================
+
+{ name: "Alice", age: 30 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (record_literal
+    (record_field
+      name: (identifier)
+      value: (string (string_content)))
+    (record_field
+      name: (identifier)
+      value: (integer))))
+
+================================================================================
+record update
+================================================================================
+
+{ person | name: "Bob" }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (record_update
+    target: (variable_reference (identifier))
+    (record_field
+      name: (identifier)
+      value: (string (string_content)))))
+
+================================================================================
+list literal
+================================================================================
+
+[1, 2, 3]
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (list
+    (integer)
+    (integer)
+    (integer)))
+
+================================================================================
+trailing comma
+================================================================================
+
+[1, 2, 3,]
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (list
+    (integer)
+    (integer)
+    (integer)))

@@ -1,0 +1,168 @@
+================================================================================
+function declaration with params
+================================================================================
+
+def add(a: Int, b: Int) -> Int
+  a + b
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    (param
+      name: (identifier)
+      type: (qualified_type_name (constant)))
+    (param
+      name: (identifier)
+      type: (qualified_type_name (constant)))
+    return_type: (qualified_type_name (constant))
+    body: (binary_expression
+      left: (variable_reference (identifier))
+      right: (variable_reference (identifier)))))
+
+================================================================================
+nullary function declaration elides parens
+================================================================================
+
+def epoch -> Int
+  0
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    return_type: (qualified_type_name (constant))
+    body: (integer)))
+
+================================================================================
+type declaration
+================================================================================
+
+type Maybe(a)
+  = Just(a)
+  | Nothing
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (type_declaration
+    name: (constant)
+    (type_params (identifier))
+    (variant_declaration
+      name: (constant)
+      (type_variable (identifier)))
+    (variant_declaration
+      name: (constant))))
+
+================================================================================
+struct declaration
+================================================================================
+
+struct Point = { x: Int, y: Int }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (struct_declaration
+    name: (constant)
+    (record_type
+      (type_field
+        name: (identifier)
+        type: (qualified_type_name (constant)))
+      (type_field
+        name: (identifier)
+        type: (qualified_type_name (constant))))))
+
+================================================================================
+import declaration
+================================================================================
+
+import List exposing (map, filter)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (import_declaration
+    module: (module_name (constant))
+    (expose_item (identifier))
+    (expose_item (identifier))))
+
+================================================================================
+interop import with multiple functions
+================================================================================
+
+uses Ruby::Date with
+  today : Int,
+  tomorrow : Int
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (interop_import_declaration
+    module: (interop_module_name (constant) (constant))
+    (interop_function
+      name: (identifier)
+      type: (qualified_type_name (constant)))
+    (interop_function
+      name: (identifier)
+      type: (qualified_type_name (constant)))))
+
+================================================================================
+interface declaration
+================================================================================
+
+interface Show(a) with
+  show : a -> String
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (interface_declaration
+    name: (constant)
+    type_param: (identifier)
+    (interface_function_decl
+      name: (identifier)
+      type: (type_function
+        (type_variable (identifier))
+        (qualified_type_name (constant))))))
+
+================================================================================
+implementation declaration
+================================================================================
+
+implements Mappable(Maybe(a)) with
+  map: map_maybe
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (implementation
+    interface: (constant)
+    applied_type: (type_application
+      name: (qualified_type_name (constant))
+      (type_variable (identifier)))
+    (implementation_function
+      name: (identifier)
+      value: (variable_reference (identifier)))))
+
+================================================================================
+implementation with extends
+================================================================================
+
+implements Chainable(Maybe(a)) extends Mappable with
+  and_then: and_then_maybe
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (implementation
+    interface: (constant)
+    applied_type: (type_application
+      name: (qualified_type_name (constant))
+      (type_variable (identifier)))
+    extends: (constant)
+    (implementation_function
+      name: (identifier)
+      value: (variable_reference (identifier)))))

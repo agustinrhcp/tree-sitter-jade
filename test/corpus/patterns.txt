@@ -1,0 +1,97 @@
+================================================================================
+list pattern with rest
+================================================================================
+
+case xs
+of [a, b | rest] -> a
+of [] -> 0
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (case_of
+    subject: (variable_reference (identifier))
+    (case_of_branch
+      pattern: (pattern
+        (list_pattern
+          (pattern (binding_pattern (identifier)))
+          (pattern (binding_pattern (identifier)))
+          (binding_pattern (identifier))))
+      body: (variable_reference (identifier)))
+    (case_of_branch
+      pattern: (pattern (list_pattern))
+      body: (integer))))
+
+================================================================================
+record pattern
+================================================================================
+
+case p
+of { name: "Alice" } -> 1
+of { name: x } -> 2
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (case_of
+    subject: (variable_reference (identifier))
+    (case_of_branch
+      pattern: (pattern
+        (record_pattern
+          (record_field_pattern
+            name: (identifier)
+            pattern: (pattern
+              (literal_pattern (string (string_content)))))))
+      body: (integer))
+    (case_of_branch
+      pattern: (pattern
+        (record_pattern
+          (record_field_pattern
+            name: (identifier)
+            pattern: (pattern (binding_pattern (identifier))))))
+      body: (integer))))
+
+================================================================================
+tuple pattern
+================================================================================
+
+case pair
+of (a, b) -> a + b
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (case_of
+    subject: (variable_reference (identifier))
+    (case_of_branch
+      pattern: (pattern
+        (tuple_pattern
+          (pattern (binding_pattern (identifier)))
+          (pattern (binding_pattern (identifier)))))
+      body: (binary_expression
+        left: (variable_reference (identifier))
+        right: (variable_reference (identifier))))))
+
+================================================================================
+constructor pattern with args
+================================================================================
+
+case maybe
+of Just(x) -> x
+of Nothing -> 0
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (case_of
+    subject: (variable_reference (identifier))
+    (case_of_branch
+      pattern: (pattern
+        (constructor_pattern
+          constructor: (constant)
+          (pattern (binding_pattern (identifier)))))
+      body: (variable_reference (identifier)))
+    (case_of_branch
+      pattern: (pattern
+        (constructor_pattern constructor: (constant)))
+      body: (integer))))

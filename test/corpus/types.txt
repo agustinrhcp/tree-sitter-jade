@@ -1,0 +1,105 @@
+================================================================================
+type_function in param
+================================================================================
+
+def f(x: a -> b) -> Int
+  0
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    (param
+      name: (identifier)
+      type: (type_function
+        (type_variable (identifier))
+        (type_variable (identifier))))
+    return_type: (qualified_type_name (constant))
+    body: (integer)))
+
+================================================================================
+qualified type name
+================================================================================
+
+def f -> Calendar.Date
+  today
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    return_type: (qualified_type_name (constant) (constant))
+    body: (variable_reference (identifier))))
+
+================================================================================
+type application
+================================================================================
+
+def f -> Result(Int, String)
+  Ok(0)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    return_type: (type_application
+      name: (qualified_type_name (constant))
+      (qualified_type_name (constant))
+      (qualified_type_name (constant)))
+    body: (function_call
+      function: (constructor_reference (constant))
+      arguments: (integer))))
+
+================================================================================
+record type
+================================================================================
+
+def f -> { name: String, age: Int }
+  { name: "", age: 0 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    return_type: (record_type
+      (type_field
+        name: (identifier)
+        type: (qualified_type_name (constant)))
+      (type_field
+        name: (identifier)
+        type: (qualified_type_name (constant))))
+    body: (record_literal
+      (record_field
+        name: (identifier)
+        value: (string (string_content)))
+      (record_field
+        name: (identifier)
+        value: (integer)))))
+
+================================================================================
+record type with row variable
+================================================================================
+
+def f(r: { a | name: String }) -> String
+  r.name
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    (param
+      name: (identifier)
+      type: (record_type
+        (type_variable (identifier))
+        (type_field
+          name: (identifier)
+          type: (qualified_type_name (constant)))))
+    return_type: (qualified_type_name (constant))
+    body: (member_access
+      object: (variable_reference (identifier))
+      member: (identifier))))

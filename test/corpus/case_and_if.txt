@@ -1,0 +1,82 @@
+================================================================================
+inline if/then/else
+================================================================================
+
+if x > 0 then 1 else 0
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (if_then_else
+    condition: (binary_expression
+      left: (variable_reference (identifier))
+      right: (integer))
+    then_branch: (integer)
+    else_branch: (integer)))
+
+================================================================================
+else-if ladder
+================================================================================
+
+if a then 1 else if b then 2 else 3
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (if_then_else
+    condition: (variable_reference (identifier))
+    then_branch: (integer)
+    else_branch: (if_then_else
+      condition: (variable_reference (identifier))
+      then_branch: (integer)
+      else_branch: (integer))))
+
+================================================================================
+case with multiple branches
+================================================================================
+
+case x
+of 0 -> "zero"
+of _ -> "other"
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (case_of
+    subject: (variable_reference (identifier))
+    (case_of_branch
+      pattern: (pattern (literal_pattern (integer)))
+      body: (string (string_content)))
+    (case_of_branch
+      pattern: (pattern (wildcard_pattern))
+      body: (string (string_content)))))
+
+================================================================================
+nested case requires parens
+================================================================================
+
+case x
+of A -> 1
+of B -> (case y
+of P -> 2
+of Q -> 3)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (case_of
+    subject: (variable_reference (identifier))
+    (case_of_branch
+      pattern: (pattern (constructor_pattern constructor: (constant)))
+      body: (integer))
+    (case_of_branch
+      pattern: (pattern (constructor_pattern constructor: (constant)))
+      body: (grouping
+        (case_of
+          subject: (variable_reference (identifier))
+          (case_of_branch
+            pattern: (pattern (constructor_pattern constructor: (constant)))
+            body: (integer))
+          (case_of_branch
+            pattern: (pattern (constructor_pattern constructor: (constant)))
+            body: (integer)))))))

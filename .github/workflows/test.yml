@@ -1,0 +1,20 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: tree-sitter/setup-action/cli@v2
+
+      # Confirms the grammar still generates without unresolved conflicts.
+      - run: tree-sitter generate
+
+      # Runs every test/corpus/*.txt: parses the source block and diffs
+      # against the expected AST.
+      - run: tree-sitter test
