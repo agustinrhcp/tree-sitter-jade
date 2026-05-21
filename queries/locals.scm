@@ -12,7 +12,7 @@
   name: (identifier) @local.definition.parameter)
 
 (variable_binding
-  name: (identifier) @local.definition.variable)
+  pattern: (pattern (binding_pattern (identifier) @local.definition.variable)))
 
 (type_declaration
   name: (constant) @local.definition.type)

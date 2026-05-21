@@ -120,7 +120,7 @@
 
 (variable_reference) @variable
 (binding_pattern) @variable
-(variable_binding name: (identifier) @variable)
+(variable_binding pattern: (pattern (binding_pattern (identifier) @variable)))
 
 ; Record field names
 (record_field name: (identifier) @variable.other.member)
