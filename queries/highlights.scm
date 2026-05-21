@@ -8,7 +8,6 @@
 
 [
   "def"
-  "end"
 ] @keyword.function
 
 [
@@ -23,6 +22,9 @@
   "as"
   "uses"
   "with"
+  "interface"
+  "implements"
+  "extends"
 ] @keyword.module
 
 [
@@ -134,10 +136,12 @@
 [
   "+"  "-"  "*"  "/"
   "==" "!=" "<"  "<="  ">"  ">="
+  "&&" "||"
   "++"
   "|>" "<|"
   "|"
   "->"
+  "<-"
   "="
 ] @operator
 

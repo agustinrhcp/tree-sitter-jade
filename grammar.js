@@ -33,6 +33,23 @@ module.exports = grammar({
     // _primary vs member_access / function_call (left-recursive postfix chain).
     [$._primary, $.member_access],
     [$._primary, $.function_call],
+    // `def f -> Int\n  -> { 42 }` — without an `end`, the return type
+    // `Int` is greedy: type_function would consume the body-starting
+    // `->`. GLR explores both `Int -> body` (type_function) and
+    // `Int` + nullary-lambda body.
+    [$.function_declaration, $.type_function],
+    // `(literal` could start a tuple expression or a tuple pattern
+    // (the latter now appears as LHS of variable_binding/task_bind).
+    [$._atom, $.literal_pattern],
+    // `(identifier` could start a tuple expression, a tuple pattern,
+    // or a lambda param list — three-way GLR ambiguity.
+    [$.lambda_param, $.binding_pattern, $.variable_reference],
+    // `{ key: identifier` could be a record field with either a
+    // binding_pattern (in record_pattern) or a variable_reference (in
+    // record_literal). GLR resolves by what comes next.
+    [$.binding_pattern, $.variable_reference],
+    // `[…]` could be a list literal or a list pattern (LHS of a binding).
+    [$.list, $.list_pattern],
   ],
 
   rules: {
@@ -59,7 +76,7 @@ module.exports = grammar({
 
     exposing_clause: $ => seq(
       '(',
-      choice('..', sep1($.expose_item, ',')),
+      choice('..', sep1_trailing($.expose_item, ',')),
       ')',
     ),
 
@@ -75,6 +92,8 @@ module.exports = grammar({
       $.struct_declaration,
       $.import_declaration,
       $.interop_import_declaration,
+      $.interface_declaration,
+      $.implementation,
       $._statement,
     ),
 
@@ -82,17 +101,17 @@ module.exports = grammar({
     // Declarations
     // =========================================================================
 
-    function_declaration: $ => seq(
+    // Right-associative: without an `end` terminator, the body greedy-
+    // consumes expressions until the next top-level keyword. Matches the
+    // Ruby parser's behaviour.
+    function_declaration: $ => prec.right(seq(
       'def',
       field('name', $.identifier),
-      '(',
-      optional(sep1($.param, ',')),
-      ')',
+      optional(seq('(', optional(sep1_trailing($.param, ',')), ')')),
       '->',
       field('return_type', $._type_expression),
       field('body', $._body),
-      'end',
-    ),
+    )),
 
     param: $ => seq(
       field('name', $.identifier),
@@ -110,7 +129,7 @@ module.exports = grammar({
 
     variant_declaration: $ => prec.right(seq(
       field('name', $.constant),
-      optional(seq('(', sep1($._type_expression, ','), ')')),
+      optional(seq('(', sep1_trailing($._type_expression, ','), ')')),
     )),
 
     struct_declaration: $ => seq(
@@ -127,16 +146,16 @@ module.exports = grammar({
       optional(seq('as', field('alias', $.constant))),
       optional(choice(
         seq('exposing', '(', '..', ')'),
-        seq('exposing', '(', sep1($.expose_item, ','), ')'),
+        seq('exposing', '(', sep1_trailing($.expose_item, ','), ')'),
       )),
     ),
 
-    interop_import_declaration: $ => seq(
+    interop_import_declaration: $ => prec.right(seq(
       'uses',
       field('module', $.interop_module_name),
       'with',
-      sep1($.interop_function, ','),
-    ),
+      sep1_trailing($.interop_function, ','),
+    )),
 
     interop_module_name: $ => seq(
       $.constant,
@@ -147,6 +166,56 @@ module.exports = grammar({
       field('name', $.identifier),
       ':',
       field('type', $._type_expression),
+    ),
+
+    // `interface Name(a) with name : type, name : type, ...`
+    interface_declaration: $ => prec.right(seq(
+      'interface',
+      field('name', $.constant),
+      '(',
+      field('type_param', $.identifier),
+      ')',
+      'with',
+      optional(sep1_trailing($.interface_function_decl, ',')),
+    )),
+
+    interface_function_decl: $ => seq(
+      field('name', choice(
+        $.identifier,
+        seq('(', $._operator_symbol, ')'),
+      )),
+      ':',
+      field('type', $._type_expression),
+    ),
+
+    _operator_symbol: $ => choice(
+      '+', '-', '*', '/',
+      '==', '!=', '<', '<=', '>', '>=',
+      '++', '|>', '<|',
+    ),
+
+    // `implements Iface(Type) [extends Iface, ...] with name: fn, ...`
+    implementation: $ => prec.right(seq(
+      'implements',
+      field('interface', $.constant),
+      '(',
+      field('applied_type', $._type_expression),
+      ')',
+      optional(seq(
+        'extends',
+        field('extends', sep1_trailing($.constant, ',')),
+      )),
+      'with',
+      optional(sep1_trailing($.implementation_function, ',')),
+    )),
+
+    implementation_function: $ => seq(
+      field('name', choice(
+        $.identifier,
+        seq('(', $._operator_symbol, ')'),
+      )),
+      ':',
+      field('value', $._expression),
     ),
 
     // =========================================================================
@@ -178,12 +247,15 @@ module.exports = grammar({
     type_application: $ => prec(1, seq(
       field('name', $.qualified_type_name),
       '(',
-      sep1($._type_expression, ','),
+      sep1_trailing($._type_expression, ','),
       ')',
     )),
 
-    // `Module.Type` or just `Type`
-    qualified_type_name: $ => prec.left(seq(
+    // `Module.Type` or just `Type`. `prec.right` is essential — without
+    // it the `.` after `Calendar` in `-> Calendar.Date` gets stranded
+    // (the parser prefers to stop qualified_type_name early and let the
+    // body start, even though the body can't begin with `.`).
+    qualified_type_name: $ => prec.right(seq(
       $.constant,
       repeat(seq('.', $.constant)),
     )),
@@ -194,7 +266,7 @@ module.exports = grammar({
     record_type: $ => seq(
       '{',
       optional(seq($.type_variable, '|')),  // row variable
-      sep1($.type_field, ','),
+      sep1_trailing($.type_field, ','),
       '}',
     ),
 
@@ -209,14 +281,14 @@ module.exports = grammar({
       '(',
       $._type_atom,
       ',',
-      sep1($._type_atom, ','),
+      sep1_trailing($._type_atom, ','),
       ')',
     ),
 
     // `(a, b)` after `type Name`
     type_params: $ => seq(
       '(',
-      sep1($.identifier, ','),
+      sep1_trailing($.identifier, ','),
       ')',
     ),
 
@@ -226,12 +298,22 @@ module.exports = grammar({
 
     _statement: $ => choice(
       $.variable_binding,
+      $.task_bind,
       $._expression,
     ),
 
+    // LHS is a full pattern, so destructuring binds like `Just(x) = …` and
+    // `(a, b) = …` parse the same as the simple `name = …` case.
     variable_binding: $ => seq(
-      field('name', $.identifier),
+      field('pattern', $.pattern),
       '=',
+      field('value', $._expression),
+    ),
+
+    // `pattern <- task_expr` — task-monad bind.
+    task_bind: $ => seq(
+      field('pattern', $.pattern),
+      '<-',
       field('value', $._expression),
     ),
 
@@ -243,40 +325,54 @@ module.exports = grammar({
       $._primary,
     ),
 
-    _body: $ => repeat1($._expression),
+    _body: $ => repeat1($._statement),
 
     if_then_else: $ => seq(
       'if',
       field('condition', $._expression),
       'then',
-      field('then_body', $._body),
+      field('then_branch', $._expression),
       'else',
-      field('else_body', $._body),
-      'end',
+      field('else_branch', $._expression),
     ),
 
-    case_of: $ => seq(
+    // Right-associative so a nested `case` inside a branch body
+    // greedy-consumes any following `of` clauses — exactly the design
+    // constraint that forces explicit `(...)` grouping around nested cases.
+    case_of: $ => prec.right(seq(
       'case',
       field('subject', $._expression),
       repeat1($.case_of_branch),
-      'end',
-    ),
+    )),
 
-    case_of_branch: $ => seq(
+    // prec.right makes the body greedy-extend across newlines (member
+    // access, etc). Without it tree-sitter can't decide whether `.` is
+    // a postfix on the last body expression or starts the next branch.
+    case_of_branch: $ => prec.right(seq(
       'of',
       field('pattern', $.pattern),
-      'then',
-      field('body', $._body),
-    ),
-
-    lambda: $ => seq(
-      '(',
-      optional(sep1($.lambda_param, ',')),
-      ')',
       '->',
-      '{',
       field('body', $._body),
-      '}',
+    )),
+
+    lambda: $ => choice(
+      // (a, b) -> { body }
+      seq(
+        '(',
+        optional(sep1_trailing($.lambda_param, ',')),
+        ')',
+        '->',
+        '{',
+        field('body', $._body),
+        '}',
+      ),
+      // -> { body }  (nullary)
+      seq(
+        '->',
+        '{',
+        field('body', $._body),
+        '}',
+      ),
     ),
 
     lambda_param: $ => $.identifier,
@@ -285,10 +381,11 @@ module.exports = grammar({
     binary_expression: $ => {
       const table = [
         [1, prec.left,  choice('|>', '<|')],
-        [2, prec.left,  choice('==', '!=', '<', '<=', '>', '>=')],
-        [3, prec.left,  '++'],
-        [4, prec.left,  choice('+', '-')],
-        [5, prec.left,  choice('*', '/')],
+        [2, prec.left,  choice('&&', '||')],
+        [3, prec.left,  choice('==', '!=', '<', '<=', '>', '>=')],
+        [4, prec.left,  '++'],
+        [5, prec.left,  choice('+', '-')],
+        [6, prec.left,  choice('*', '/')],
       ];
       return choice(...table.map(([precedence, fn, op]) =>
         fn(precedence, seq(
@@ -310,7 +407,7 @@ module.exports = grammar({
     function_call: $ => prec.left(10, seq(
       field('function', $._primary),
       '(',
-      field('arguments', optional(sep1($._expression, ','))),
+      field('arguments', optional(sep1_trailing($._expression, ','))),
       ')',
     )),
 
@@ -343,7 +440,7 @@ module.exports = grammar({
 
     record_literal: $ => seq(
       '{',
-      sep1($.record_field, ','),
+      sep1_trailing($.record_field, ','),
       '}',
     ),
 
@@ -358,7 +455,7 @@ module.exports = grammar({
       '{',
       field('target', $.variable_reference),
       '|',
-      sep1($.record_field, ','),
+      sep1_trailing($.record_field, ','),
       '}',
     ),
 
@@ -377,7 +474,7 @@ module.exports = grammar({
       '(',
       $._expression,
       ',',
-      sep1($._expression, ','),
+      sep1_trailing($._expression, ','),
       ')',
     ),
 
@@ -391,7 +488,7 @@ module.exports = grammar({
     // List literal `[a, b, c]`
     list: $ => seq(
       '[',
-      optional(sep1($._expression, ',')),
+      optional(sep1_trailing($._expression, ',')),
       ']',
     ),
 
@@ -405,7 +502,18 @@ module.exports = grammar({
       $.tuple_pattern,
       $.record_pattern,
       $.constructor_pattern,
+      $.list_pattern,
       $.binding_pattern,
+    ),
+
+    // `[]`, `[a, b]`, `[head | tail]`, `[a, b | rest]`
+    list_pattern: $ => seq(
+      '[',
+      optional(seq(
+        sep1($.pattern, ','),
+        optional(seq('|', choice($.binding_pattern, $.wildcard_pattern))),
+      )),
+      ']',
     ),
 
     wildcard_pattern: $ => '_',
@@ -421,20 +529,20 @@ module.exports = grammar({
 
     constructor_pattern: $ => seq(
       field('constructor', $.constant),
-      optional(seq('(', optional(sep1($.pattern, ',')), ')')),
+      optional(seq('(', optional(sep1_trailing($.pattern, ',')), ')')),
     ),
 
     tuple_pattern: $ => seq(
       '(',
       $.pattern,
       ',',
-      sep1($.pattern, ','),
+      sep1_trailing($.pattern, ','),
       ')',
     ),
 
     record_pattern: $ => seq(
       '{',
-      sep1($.record_field_pattern, ','),
+      sep1_trailing($.record_field_pattern, ','),
       '}',
     ),
 
@@ -495,4 +603,9 @@ module.exports = grammar({
 // One or more occurrences of `rule` separated by `separator`.
 function sep1(rule, separator) {
   return seq(rule, repeat(seq(separator, rule)));
+}
+
+// Like sep1 but accepts an optional trailing separator.
+function sep1_trailing(rule, separator) {
+  return seq(rule, repeat(seq(separator, rule)), optional(separator));
 }
