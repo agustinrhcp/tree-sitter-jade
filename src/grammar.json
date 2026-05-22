@@ -3057,7 +3057,7 @@
     },
     "identifier": {
       "type": "PATTERN",
-      "value": "[a-z][a-z0-9_]*"
+      "value": "[a-z][a-z0-9_]*\\??"
     },
     "constant": {
       "type": "PATTERN",

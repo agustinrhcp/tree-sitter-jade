@@ -37,6 +37,26 @@ def epoch -> Int
     body: (integer)))
 
 ================================================================================
+predicate function name (trailing `?`)
+================================================================================
+
+def empty?(xs: List(Int)) -> Bool
+  True
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    (param
+      name: (identifier)
+      type: (type_application
+        name: (qualified_type_name (constant))
+        (qualified_type_name (constant))))
+    return_type: (qualified_type_name (constant))
+    body: (boolean)))
+
+================================================================================
 type declaration
 ================================================================================
 

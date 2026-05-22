@@ -586,7 +586,10 @@ module.exports = grammar({
 
     // Identifiers start with a lowercase letter (not underscore, to avoid
     // conflict with the `_` wildcard token).
-    identifier: $ => /[a-z][a-z0-9_]*/,
+    // Trailing `?` is allowed on identifiers; the convention is that
+    // names ending in `?` denote Bool-returning predicates. The
+    // type-checker (not the grammar) enforces the return-type rule.
+    identifier: $ => /[a-z][a-z0-9_]*\??/,
 
     // Type names, constructors, module names start with uppercase.
     constant: $ => /[A-Z][A-Za-z0-9_]*/,
