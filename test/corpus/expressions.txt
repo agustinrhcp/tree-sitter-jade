@@ -37,6 +37,7 @@ task bind
 def f -> Task(Int, Never)
   x <- task_value
   Task.succeed(x)
+end
 
 --------------------------------------------------------------------------------
 

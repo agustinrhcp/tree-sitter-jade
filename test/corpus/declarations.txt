@@ -4,6 +4,7 @@ function declaration with params
 
 def add(a: Int, b: Int) -> Int
   a + b
+end
 
 --------------------------------------------------------------------------------
 
@@ -27,6 +28,7 @@ nullary function declaration elides parens
 
 def epoch -> Int
   0
+end
 
 --------------------------------------------------------------------------------
 
@@ -42,6 +44,7 @@ predicate function name (trailing `?`)
 
 def empty?(xs: List(Int)) -> Bool
   True
+end
 
 --------------------------------------------------------------------------------
 
@@ -116,6 +119,7 @@ interop import with multiple functions
 uses Ruby::Date with
   today : Int,
   tomorrow : Int
+end
 
 --------------------------------------------------------------------------------
 
@@ -135,6 +139,7 @@ interface declaration
 
 interface Show(a) with
   show : a -> String
+end
 
 --------------------------------------------------------------------------------
 
@@ -154,6 +159,7 @@ implementation declaration
 
 implements Mappable(Maybe(a)) with
   map: map_maybe
+end
 
 --------------------------------------------------------------------------------
 
@@ -173,6 +179,7 @@ implementation with extends
 
 implements Chainable(Maybe(a)) extends Mappable with
   and_then: and_then_maybe
+end
 
 --------------------------------------------------------------------------------
 

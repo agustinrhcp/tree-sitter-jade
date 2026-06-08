@@ -24,6 +24,10 @@ module.exports = grammar({
     [$.record_literal, $.record_update],
     // constructor_pattern with no args looks like a bare constant reference.
     [$.constructor_pattern, $.constructor_reference],
+    // `case x in Constant • (` — `(` may extend the constructor pattern
+    // (`Just(arg)`) or start the branch body. Language-wise it's always
+    // the pattern; tree-sitter just needs to GLR-explore.
+    [$.constructor_pattern],
     // tuple_pattern vs grouping-like patterns both start with `(`.
     [$.tuple_pattern, $.pattern],
     // Lambda params vs grouped type expressions.
@@ -101,17 +105,15 @@ module.exports = grammar({
     // Declarations
     // =========================================================================
 
-    // Right-associative: without an `end` terminator, the body greedy-
-    // consumes expressions until the next top-level keyword. Matches the
-    // Ruby parser's behaviour.
-    function_declaration: $ => prec.right(seq(
+    function_declaration: $ => seq(
       'def',
       field('name', $.identifier),
       optional(seq('(', optional(sep1_trailing($.param, ',')), ')')),
       '->',
       field('return_type', $._type_expression),
       field('body', $._body),
-    )),
+      'end',
+    ),
 
     param: $ => seq(
       field('name', $.identifier),
@@ -150,12 +152,13 @@ module.exports = grammar({
       )),
     ),
 
-    interop_import_declaration: $ => prec.right(seq(
+    interop_import_declaration: $ => seq(
       'uses',
       field('module', $.interop_module_name),
       'with',
       sep1_trailing($.interop_function, ','),
-    )),
+      'end',
+    ),
 
     interop_module_name: $ => seq(
       $.constant,
@@ -168,8 +171,8 @@ module.exports = grammar({
       field('type', $._type_expression),
     ),
 
-    // `interface Name(a) with name : type, name : type, ...`
-    interface_declaration: $ => prec.right(seq(
+    // `interface Name(a) with name : type, name : type, ... end`
+    interface_declaration: $ => seq(
       'interface',
       field('name', $.constant),
       '(',
@@ -177,7 +180,8 @@ module.exports = grammar({
       ')',
       'with',
       optional(sep1_trailing($.interface_function_decl, ',')),
-    )),
+      'end',
+    ),
 
     interface_function_decl: $ => seq(
       field('name', choice(
@@ -194,8 +198,8 @@ module.exports = grammar({
       '++', '|>', '<|',
     ),
 
-    // `implements Iface(Type) [extends Iface, ...] with name: fn, ...`
-    implementation: $ => prec.right(seq(
+    // `implements Iface(Type) [extends Iface, ...] with name: fn, ... end`
+    implementation: $ => seq(
       'implements',
       field('interface', $.constant),
       '(',
@@ -207,7 +211,8 @@ module.exports = grammar({
       )),
       'with',
       optional(sep1_trailing($.implementation_function, ',')),
-    )),
+      'end',
+    ),
 
     implementation_function: $ => seq(
       field('name', choice(
@@ -321,39 +326,65 @@ module.exports = grammar({
       $.case_of,
       $.if_then_else,
       $.lambda,
+      $.ternary,
       $.binary_expression,
       $._primary,
     ),
 
     _body: $ => repeat1($._statement),
 
+    // Always block-form: `if c then B1 else B2 end`. For an inline
+    // single-expression conditional, use the ternary `c ? a : b`.
     if_then_else: $ => seq(
       'if',
       field('condition', $._expression),
       'then',
-      field('then_branch', $._expression),
+      field('then_branch', $._body),
       'else',
-      field('else_branch', $._expression),
+      field('else_branch', $._body),
+      'end',
     ),
 
-    // Right-associative so a nested `case` inside a branch body
-    // greedy-consumes any following `of` clauses — exactly the design
-    // constraint that forces explicit `(...)` grouping around nested cases.
-    case_of: $ => prec.right(seq(
-      'case',
-      field('subject', $._expression),
-      repeat1($.case_of_branch),
+    // Explicit precedence 0 keeps ternary below all binary operators
+    // (which sit at 1-6). Right-associative so `a ? b : c ? d : e`
+    // parses as `a ? b : (c ? d : e)`.
+    ternary: $ => prec.right(0, seq(
+      field('condition', $._expression),
+      '?',
+      field('then_branch', $._expression),
+      ':',
+      field('else_branch', $._expression),
     )),
 
-    // prec.right makes the body greedy-extend across newlines (member
-    // access, etc). Without it tree-sitter can't decide whether `.` is
-    // a postfix on the last body expression or starts the next branch.
-    case_of_branch: $ => prec.right(seq(
-      'of',
+    // Ruby-flavored: `case <expr> (in <pat> ...)* (else ...)? end`.
+    // `then` is optional before either kind of body — the in-process
+    // parser only emits an error if it's missing AND the body sits on
+    // the same source line as `in` (a forgotten `then`). Tree-sitter
+    // can't see layout, so the grammar accepts both shapes uniformly;
+    // IDE diagnostics flag the missing-`then` case via the compiler.
+    case_of: $ => seq(
+      'case',
+      field('subject', $._expression),
+      repeat($.case_of_branch),
+      optional($.case_else_branch),
+      'end',
+    ),
+
+    case_of_branch: $ => seq(
+      'in',
       field('pattern', $.pattern),
-      '->',
-      field('body', $._body),
-    )),
+      field('body', $._case_branch_body),
+    ),
+
+    case_else_branch: $ => seq(
+      'else',
+      field('body', $._case_branch_body),
+    ),
+
+    _case_branch_body: $ => seq(
+      optional('then'),
+      $._body,
+    ),
 
     lambda: $ => choice(
       // (a, b) -> { body }

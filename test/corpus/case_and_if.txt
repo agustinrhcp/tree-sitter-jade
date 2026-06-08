@@ -1,13 +1,13 @@
 ================================================================================
-inline if/then/else
+inline ternary
 ================================================================================
 
-if x > 0 then 1 else 0
+x > 0 ? 1 : 0
 
 --------------------------------------------------------------------------------
 
 (source_file
-  (if_then_else
+  (ternary
     condition: (binary_expression
       left: (variable_reference (identifier))
       right: (integer))
@@ -15,10 +15,31 @@ if x > 0 then 1 else 0
     else_branch: (integer)))
 
 ================================================================================
-else-if ladder
+ternary chain (right-associative)
 ================================================================================
 
-if a then 1 else if b then 2 else 3
+a ? 1 : b ? 2 : 3
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (ternary
+    condition: (variable_reference (identifier))
+    then_branch: (integer)
+    else_branch: (ternary
+      condition: (variable_reference (identifier))
+      then_branch: (integer)
+      else_branch: (integer))))
+
+================================================================================
+block if/then/else with end
+================================================================================
+
+if c then
+  1
+else
+  2
+end
 
 --------------------------------------------------------------------------------
 
@@ -26,18 +47,16 @@ if a then 1 else if b then 2 else 3
   (if_then_else
     condition: (variable_reference (identifier))
     then_branch: (integer)
-    else_branch: (if_then_else
-      condition: (variable_reference (identifier))
-      then_branch: (integer)
-      else_branch: (integer))))
+    else_branch: (integer)))
 
 ================================================================================
-case with multiple branches
+case with single-expression branches
 ================================================================================
 
 case x
-of 0 -> "zero"
-of _ -> "other"
+in 0 then "zero"
+in _ then "other"
+end
 
 --------------------------------------------------------------------------------
 
@@ -52,14 +71,37 @@ of _ -> "other"
       body: (string (string_content)))))
 
 ================================================================================
-nested case requires parens
+case with else wildcard
 ================================================================================
 
 case x
-of A -> 1
-of B -> (case y
-of P -> 2
-of Q -> 3)
+in 0 then "zero"
+else "other"
+end
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (case_of
+    subject: (variable_reference (identifier))
+    (case_of_branch
+      pattern: (pattern (literal_pattern (integer)))
+      body: (string (string_content)))
+    (case_else_branch
+      body: (string (string_content)))))
+
+================================================================================
+nested case (inner end terminates inner)
+================================================================================
+
+case x
+in A then 1
+in B
+  case y
+  in P then 2
+  in Q then 3
+  end
+end
 
 --------------------------------------------------------------------------------
 
@@ -71,12 +113,11 @@ of Q -> 3)
       body: (integer))
     (case_of_branch
       pattern: (pattern (constructor_pattern constructor: (constant)))
-      body: (grouping
-        (case_of
-          subject: (variable_reference (identifier))
-          (case_of_branch
-            pattern: (pattern (constructor_pattern constructor: (constant)))
-            body: (integer))
-          (case_of_branch
-            pattern: (pattern (constructor_pattern constructor: (constant)))
-            body: (integer)))))))
+      body: (case_of
+        subject: (variable_reference (identifier))
+        (case_of_branch
+          pattern: (pattern (constructor_pattern constructor: (constant)))
+          body: (integer))
+        (case_of_branch
+          pattern: (pattern (constructor_pattern constructor: (constant)))
+          body: (integer))))))

@@ -223,6 +223,110 @@
     }
   },
   {
+    "type": "case_else_branch",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": true,
+        "required": true,
+        "types": [
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "boolean",
+            "named": true
+          },
+          {
+            "type": "case_of",
+            "named": true
+          },
+          {
+            "type": "constructor_reference",
+            "named": true
+          },
+          {
+            "type": "float",
+            "named": true
+          },
+          {
+            "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "grouping",
+            "named": true
+          },
+          {
+            "type": "if_then_else",
+            "named": true
+          },
+          {
+            "type": "integer",
+            "named": true
+          },
+          {
+            "type": "lambda",
+            "named": true
+          },
+          {
+            "type": "list",
+            "named": true
+          },
+          {
+            "type": "member_access",
+            "named": true
+          },
+          {
+            "type": "record_access_sugar",
+            "named": true
+          },
+          {
+            "type": "record_literal",
+            "named": true
+          },
+          {
+            "type": "record_update",
+            "named": true
+          },
+          {
+            "type": "record_update_sugar",
+            "named": true
+          },
+          {
+            "type": "string",
+            "named": true
+          },
+          {
+            "type": "task_bind",
+            "named": true
+          },
+          {
+            "type": "ternary",
+            "named": true
+          },
+          {
+            "type": "then",
+            "named": false
+          },
+          {
+            "type": "tuple",
+            "named": true
+          },
+          {
+            "type": "variable_binding",
+            "named": true
+          },
+          {
+            "type": "variable_reference",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "case_of",
     "named": true,
     "fields": {
@@ -299,6 +403,10 @@
             "named": true
           },
           {
+            "type": "ternary",
+            "named": true
+          },
+          {
             "type": "tuple",
             "named": true
           },
@@ -311,8 +419,12 @@
     },
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
+        {
+          "type": "case_else_branch",
+          "named": true
+        },
         {
           "type": "case_of_branch",
           "named": true
@@ -399,6 +511,14 @@
           {
             "type": "task_bind",
             "named": true
+          },
+          {
+            "type": "ternary",
+            "named": true
+          },
+          {
+            "type": "then",
+            "named": false
           },
           {
             "type": "tuple",
@@ -582,6 +702,10 @@
             "named": true
           },
           {
+            "type": "ternary",
+            "named": true
+          },
+          {
             "type": "tuple",
             "named": true
           },
@@ -740,6 +864,10 @@
             "named": true
           },
           {
+            "type": "ternary",
+            "named": true
+          },
+          {
             "type": "tuple",
             "named": true
           },
@@ -890,6 +1018,10 @@
           "named": true
         },
         {
+          "type": "ternary",
+          "named": true
+        },
+        {
           "type": "tuple",
           "named": true
         },
@@ -977,6 +1109,10 @@
             "named": true
           },
           {
+            "type": "ternary",
+            "named": true
+          },
+          {
             "type": "tuple",
             "named": true
           },
@@ -987,7 +1123,7 @@
         ]
       },
       "else_branch": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
@@ -1059,7 +1195,19 @@
             "named": true
           },
           {
+            "type": "task_bind",
+            "named": true
+          },
+          {
+            "type": "ternary",
+            "named": true
+          },
+          {
             "type": "tuple",
+            "named": true
+          },
+          {
+            "type": "variable_binding",
             "named": true
           },
           {
@@ -1069,7 +1217,7 @@
         ]
       },
       "then_branch": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
@@ -1141,7 +1289,19 @@
             "named": true
           },
           {
+            "type": "task_bind",
+            "named": true
+          },
+          {
+            "type": "ternary",
+            "named": true
+          },
+          {
             "type": "tuple",
+            "named": true
+          },
+          {
+            "type": "variable_binding",
             "named": true
           },
           {
@@ -1374,6 +1534,10 @@
           },
           {
             "type": "string",
+            "named": true
+          },
+          {
+            "type": "ternary",
             "named": true
           },
           {
@@ -1750,6 +1914,10 @@
             "named": true
           },
           {
+            "type": "ternary",
+            "named": true
+          },
+          {
             "type": "tuple",
             "named": true
           },
@@ -1864,6 +2032,10 @@
         },
         {
           "type": "string",
+          "named": true
+        },
+        {
+          "type": "ternary",
           "named": true
         },
         {
@@ -2264,6 +2436,10 @@
             "named": true
           },
           {
+            "type": "ternary",
+            "named": true
+          },
+          {
             "type": "tuple",
             "named": true
           },
@@ -2500,6 +2676,10 @@
           "named": true
         },
         {
+          "type": "ternary",
+          "named": true
+        },
+        {
           "type": "tuple",
           "named": true
         },
@@ -2650,6 +2830,274 @@
             "named": true
           },
           {
+            "type": "ternary",
+            "named": true
+          },
+          {
+            "type": "tuple",
+            "named": true
+          },
+          {
+            "type": "variable_reference",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "ternary",
+    "named": true,
+    "fields": {
+      "condition": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "boolean",
+            "named": true
+          },
+          {
+            "type": "case_of",
+            "named": true
+          },
+          {
+            "type": "constructor_reference",
+            "named": true
+          },
+          {
+            "type": "float",
+            "named": true
+          },
+          {
+            "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "grouping",
+            "named": true
+          },
+          {
+            "type": "if_then_else",
+            "named": true
+          },
+          {
+            "type": "integer",
+            "named": true
+          },
+          {
+            "type": "lambda",
+            "named": true
+          },
+          {
+            "type": "list",
+            "named": true
+          },
+          {
+            "type": "member_access",
+            "named": true
+          },
+          {
+            "type": "record_access_sugar",
+            "named": true
+          },
+          {
+            "type": "record_literal",
+            "named": true
+          },
+          {
+            "type": "record_update",
+            "named": true
+          },
+          {
+            "type": "record_update_sugar",
+            "named": true
+          },
+          {
+            "type": "string",
+            "named": true
+          },
+          {
+            "type": "ternary",
+            "named": true
+          },
+          {
+            "type": "tuple",
+            "named": true
+          },
+          {
+            "type": "variable_reference",
+            "named": true
+          }
+        ]
+      },
+      "else_branch": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "boolean",
+            "named": true
+          },
+          {
+            "type": "case_of",
+            "named": true
+          },
+          {
+            "type": "constructor_reference",
+            "named": true
+          },
+          {
+            "type": "float",
+            "named": true
+          },
+          {
+            "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "grouping",
+            "named": true
+          },
+          {
+            "type": "if_then_else",
+            "named": true
+          },
+          {
+            "type": "integer",
+            "named": true
+          },
+          {
+            "type": "lambda",
+            "named": true
+          },
+          {
+            "type": "list",
+            "named": true
+          },
+          {
+            "type": "member_access",
+            "named": true
+          },
+          {
+            "type": "record_access_sugar",
+            "named": true
+          },
+          {
+            "type": "record_literal",
+            "named": true
+          },
+          {
+            "type": "record_update",
+            "named": true
+          },
+          {
+            "type": "record_update_sugar",
+            "named": true
+          },
+          {
+            "type": "string",
+            "named": true
+          },
+          {
+            "type": "ternary",
+            "named": true
+          },
+          {
+            "type": "tuple",
+            "named": true
+          },
+          {
+            "type": "variable_reference",
+            "named": true
+          }
+        ]
+      },
+      "then_branch": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "boolean",
+            "named": true
+          },
+          {
+            "type": "case_of",
+            "named": true
+          },
+          {
+            "type": "constructor_reference",
+            "named": true
+          },
+          {
+            "type": "float",
+            "named": true
+          },
+          {
+            "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "grouping",
+            "named": true
+          },
+          {
+            "type": "if_then_else",
+            "named": true
+          },
+          {
+            "type": "integer",
+            "named": true
+          },
+          {
+            "type": "lambda",
+            "named": true
+          },
+          {
+            "type": "list",
+            "named": true
+          },
+          {
+            "type": "member_access",
+            "named": true
+          },
+          {
+            "type": "record_access_sugar",
+            "named": true
+          },
+          {
+            "type": "record_literal",
+            "named": true
+          },
+          {
+            "type": "record_update",
+            "named": true
+          },
+          {
+            "type": "record_update_sugar",
+            "named": true
+          },
+          {
+            "type": "string",
+            "named": true
+          },
+          {
+            "type": "ternary",
+            "named": true
+          },
+          {
             "type": "tuple",
             "named": true
           },
@@ -2735,6 +3183,10 @@
         },
         {
           "type": "string",
+          "named": true
+        },
+        {
+          "type": "ternary",
           "named": true
         },
         {
@@ -3076,6 +3528,10 @@
             "named": true
           },
           {
+            "type": "ternary",
+            "named": true
+          },
+          {
             "type": "tuple",
             "named": true
           },
@@ -3245,6 +3701,10 @@
     "named": false
   },
   {
+    "type": "?",
+    "named": false
+  },
+  {
     "type": "[",
     "named": false
   },
@@ -3281,6 +3741,10 @@
     "named": false
   },
   {
+    "type": "end",
+    "named": false
+  },
+  {
     "type": "exposing",
     "named": false
   },
@@ -3309,6 +3773,10 @@
     "named": false
   },
   {
+    "type": "in",
+    "named": false
+  },
+  {
     "type": "integer",
     "named": true
   },
@@ -3318,10 +3786,6 @@
   },
   {
     "type": "module",
-    "named": false
-  },
-  {
-    "type": "of",
     "named": false
   },
   {

@@ -28,9 +28,11 @@
   (grouping)
 ] @indent
 
-; Closing delimiters pop back out.
+; Closing delimiters pop back out. `end` closes def / case / if /
+; implements / interface / uses bodies.
 [
   ")"
   "]"
   "}"
+  "end"
 ] @outdent
