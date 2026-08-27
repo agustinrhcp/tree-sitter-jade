@@ -682,6 +682,10 @@
             "named": true
           },
           {
+            "type": "placeholder",
+            "named": true
+          },
+          {
             "type": "record_access_sugar",
             "named": true
           },
@@ -1739,6 +1743,41 @@
     }
   },
   {
+    "type": "interop_arity",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "qualified_type_name",
+          "named": true
+        },
+        {
+          "type": "record_type",
+          "named": true
+        },
+        {
+          "type": "type_application",
+          "named": true
+        },
+        {
+          "type": "type_function",
+          "named": true
+        },
+        {
+          "type": "type_tuple",
+          "named": true
+        },
+        {
+          "type": "type_variable",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "interop_function",
     "named": true,
     "fields": {
@@ -1763,6 +1802,10 @@
           {
             "type": ")",
             "named": false
+          },
+          {
+            "type": "interop_arity",
+            "named": true
           },
           {
             "type": "qualified_type_name",
@@ -1953,6 +1996,10 @@
       "types": [
         {
           "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "placeholder",
           "named": true
         }
       ]
@@ -2318,6 +2365,11 @@
         }
       ]
     }
+  },
+  {
+    "type": "placeholder",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "qualified_type_name",
@@ -3605,6 +3657,11 @@
     }
   },
   {
+    "type": "wildcard_pattern",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "!=",
     "named": false
   },
@@ -3713,6 +3770,10 @@
     "named": false
   },
   {
+    "type": "_",
+    "named": false
+  },
+  {
     "type": "as",
     "named": false
   },
@@ -3807,10 +3868,6 @@
   {
     "type": "uses",
     "named": false
-  },
-  {
-    "type": "wildcard_pattern",
-    "named": true
   },
   {
     "type": "with",

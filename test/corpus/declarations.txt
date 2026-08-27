@@ -193,3 +193,70 @@ end
     (implementation_function
       name: (identifier)
       value: (variable_reference (identifier)))))
+
+================================================================================
+import with a dotted module name
+================================================================================
+
+import Sql.Query exposing (Q)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (import_declaration
+    module: (module_name
+      (constant)
+      (constant))
+    (expose_item
+      (constant))))
+
+================================================================================
+placeholder curries a call
+================================================================================
+
+x = add(_, 1)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_binding
+    pattern: (pattern
+      (binding_pattern
+        (identifier)))
+    value: (function_call
+      function: (variable_reference
+        (identifier))
+      arguments: (placeholder)
+      arguments: (integer))))
+
+================================================================================
+port taking more than one argument
+================================================================================
+
+uses KeyValue with
+  entries : String, Int -> Task(List(String), String)
+end
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (interop_import_declaration
+    module: (interop_module_name
+      (constant))
+    (interop_function
+      name: (identifier)
+      type: (interop_arity
+        (qualified_type_name
+          (constant))
+        (qualified_type_name
+          (constant))
+        (type_application
+          name: (qualified_type_name
+            (constant))
+          (type_application
+            name: (qualified_type_name
+              (constant))
+            (qualified_type_name
+              (constant)))
+          (qualified_type_name
+            (constant)))))))
