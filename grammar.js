@@ -19,6 +19,11 @@ module.exports = grammar({
     [$.tuple, $.grouping],
     // A type_atom/expression starts both a type_function and a standalone type.
     [$._type_atom, $.type_function],
+    // `_` is a curried-call placeholder in an argument and a wildcard in a pattern.
+    [$.placeholder, $.wildcard_pattern],
+    // A port's comma either separates its arguments or the next declaration.
+    [$.interop_arity, $.interop_function],
+    [$.interop_arity, $._type_expression],
     [$._type_expression, $.type_function],
     // record_literal vs record_update both start with `{ identifier`.
     [$.record_literal, $.record_update],
@@ -73,7 +78,7 @@ module.exports = grammar({
       $.exposing_clause,
     ),
 
-    module_name: $ => prec.left(seq(
+    module_name: $ => prec.right(seq(
       $.constant,
       repeat(seq('.', $.constant)),
     )),
@@ -168,8 +173,18 @@ module.exports = grammar({
     interop_function: $ => seq(
       field('name', $.identifier),
       ':',
-      field('type', $._type_expression),
+      field('type', choice($.interop_arity, $._type_expression)),
     ),
+
+    // `entries : String, Int -> Task(...)` declares a two-argument port. The
+    // commas also separate declarations inside `uses`, so the arrow is what
+    // tells the two apart.
+    interop_arity: $ => prec.dynamic(1, seq(
+      $._type_atom,
+      repeat1(seq(',', $._type_atom)),
+      '->',
+      $._type_expression,
+    )),
 
     // `interface Name(a) with name : type, name : type, ... end`
     interface_declaration: $ => seq(
@@ -406,7 +421,11 @@ module.exports = grammar({
       ),
     ),
 
-    lambda_param: $ => $.identifier,
+    lambda_param: $ => choice($.identifier, $.placeholder),
+
+    // `_` in an argument position curries the call; as a lambda
+    // parameter it names a value the body ignores.
+    placeholder: $ => '_',
 
     // Binary infix expressions with operator precedence.
     binary_expression: $ => {
@@ -438,7 +457,7 @@ module.exports = grammar({
     function_call: $ => prec.left(10, seq(
       field('function', $._primary),
       '(',
-      field('arguments', optional(sep1_trailing($._expression, ','))),
+      field('arguments', optional(sep1_trailing(choice($._expression, $.placeholder), ','))),
       ')',
     )),
 

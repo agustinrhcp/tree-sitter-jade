@@ -18,3 +18,26 @@ jobs:
       # Runs every test/corpus/*.txt: parses the source block and diffs
       # against the expected AST.
       - run: tree-sitter test
+
+  # The compiler is the source of truth for the language: anything it accepts,
+  # the grammar has to parse. This is what catches the grammar drifting behind
+  # a syntax change.
+  sources:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: agustinrhcp/jade
+          path: sources/jade
+
+      - uses: actions/checkout@v4
+        with:
+          repository: agustinrhcp/jade-sql
+          path: sources/jade-sql
+
+      - uses: tree-sitter/setup-action/cli@v2
+
+      - run: tree-sitter generate
+      - run: script/parse-sources.sh sources/jade sources/jade-sql
